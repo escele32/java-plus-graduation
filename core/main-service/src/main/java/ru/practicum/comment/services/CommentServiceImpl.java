@@ -15,7 +15,6 @@ import ru.practicum.comment.model.Comment;
 import ru.practicum.comment.mapper.CommentMapper;
 import ru.practicum.comment.model.CommentStatus;
 import ru.practicum.comment.repository.CommentRepository;
-import ru.practicum.ewm.comment.dto.*;
 import ru.practicum.event.enums.EventState;
 import ru.practicum.event.model.Event;
 import ru.practicum.event.repository.EventRepository;

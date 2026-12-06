@@ -17,7 +17,6 @@ import ru.practicum.ViewStatsDto;
 import ru.practicum.category.Category;
 import ru.practicum.category.CategoryRepository;
 import ru.practicum.event.dto.*;
-import ru.practicum.ewm.event.dto.*;
 import ru.practicum.event.enums.AdminStateAction;
 import ru.practicum.event.enums.EventSort;
 import ru.practicum.event.enums.EventState;

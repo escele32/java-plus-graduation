@@ -2,7 +2,6 @@ package ru.practicum.event.services;
 
 import jakarta.servlet.http.HttpServletRequest;
 import ru.practicum.event.dto.*;
-import ru.practicum.ewm.event.dto.*;
 import ru.practicum.event.enums.EventSort;
 import ru.practicum.event.enums.EventState;
 import ru.practicum.event.model.Event;

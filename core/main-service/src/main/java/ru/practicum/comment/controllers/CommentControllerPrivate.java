@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.*;
 import ru.practicum.comment.dto.CommentResponseDto;
 import ru.practicum.comment.dto.NewCommentDto;
 import ru.practicum.comment.dto.UpdateCommentDto;
-import ru.practicum.ewm.comment.dto.*;
 import ru.practicum.comment.services.CommentService;
 
 @RestController

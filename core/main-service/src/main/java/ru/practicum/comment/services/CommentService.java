@@ -3,7 +3,6 @@ package ru.practicum.comment.services;
 import ru.practicum.comment.dto.CommentResponseDto;
 import ru.practicum.comment.dto.NewCommentDto;
 import ru.practicum.comment.dto.UpdateCommentDto;
-import ru.practicum.ewm.comment.dto.*;
 
 import java.util.List;
 
