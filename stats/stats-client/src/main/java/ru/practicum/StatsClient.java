@@ -25,7 +25,7 @@ import static java.lang.String.format;
 public class StatsClient {
     static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
     final RestTemplate restTemplate;
-    @Value("${client.url}")
+    @Value("${stats.service.url:http://stats-server}")
     String serverUrl;
 
     public void saveHit(String app, String uri, String ip) {
