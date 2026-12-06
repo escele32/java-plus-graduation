@@ -1,0 +1,40 @@
+# Случайный порт: клиенты находят сервер конфигурации через Eureka
+server:
+  port: 0
+
+spring:
+  application:
+    name: config-server
+  # Конфигурации хранятся в ресурсах самого сервера, без внешнего git-репозитория
+  profiles:
+    active: native
+  cloud:
+    config:
+      server:
+        native:
+          # {application} — имя сервиса, запросившего настройки (spring.application.name)
+          search-locations:
+            - classpath:config-repo
+            - classpath:config-repo/core/{application}
+            - classpath:config-repo/stats/{application}
+            - classpath:config-repo/infra/{application}
+
+# Адрес Eureka нужен локально: через неё ищется сам config-server
+eureka:
+  client:
+    service-url:
+      default-zone: ${EUREKA_URI:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${random.value}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # какие эндпоинты открыть
+        include: health, info, metrics, loggers
+  endpoint:
+    # показывать детали health-проверки
+    health:
+      show-details: always
