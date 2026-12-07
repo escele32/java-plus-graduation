@@ -5,7 +5,7 @@ server:
 spring:
   datasource:
     driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://localhost:5433/stats_db
+    url: jdbc:postgresql://localhost:5434/stats_db
     username: dbuser
     password: 12345
   jpa:

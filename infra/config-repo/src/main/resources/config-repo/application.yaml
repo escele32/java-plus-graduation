@@ -1,7 +1,7 @@
 spring:
   main:
     banner-mode: off
-    log-startup-info: false
+    log-startup-info: true
 
 eureka:
   client:
