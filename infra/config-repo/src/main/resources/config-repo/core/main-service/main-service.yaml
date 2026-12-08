@@ -6,6 +6,9 @@ spring:
   output:
     an-si:
       enabled: ALWAYS
+  sql:
+    init:
+      mode: always
   datasource:
     driver-class-name: org.postgresql.Driver
     url: jdbc:postgresql://localhost:5433/main_db
