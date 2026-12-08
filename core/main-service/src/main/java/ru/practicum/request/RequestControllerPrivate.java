@@ -7,13 +7,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import ru.practicum.request.dto.RequestResponseDto;
+import ru.practicum.util.ApiPath;
 
 import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
 @Slf4j
-@RequestMapping("/users/{userId}/requests")
+@RequestMapping(ApiPath.USERS + ApiPath.US_ID + ApiPath.REQUESTS)
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class RequestControllerPrivate {
     RequestService requestService;
@@ -34,7 +35,7 @@ public class RequestControllerPrivate {
         return requestService.getUserRequestsPrivate(userId);
     }
 
-    @PatchMapping("/{requestId}/cancel")
+    @PatchMapping(ApiPath.REQ_ID + ApiPath.CANCEL)
     @ResponseStatus(HttpStatus.OK)
     public RequestResponseDto cancelRequest(
             @PathVariable Long userId,

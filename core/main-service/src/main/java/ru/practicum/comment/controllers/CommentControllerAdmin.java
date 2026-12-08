@@ -11,11 +11,12 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import ru.practicum.comment.dto.CommentResponseDto;
 import ru.practicum.comment.services.CommentService;
+import ru.practicum.util.ApiPath;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/admin/comments")
+@RequestMapping(ApiPath.ADMIN + ApiPath.COMMENTS)
 @RequiredArgsConstructor
 @Slf4j
 @Validated
@@ -34,21 +35,21 @@ public class CommentControllerAdmin {
         return commentService.searchCommentsAdmin(users, statuses, events, from, size);
     }
 
-    @PatchMapping("/{commentId}/publish")
+    @PatchMapping(ApiPath.COM_ID + ApiPath.PUBLISH)
     public CommentResponseDto publishComment(
             @PathVariable Long commentId) {
         log.info("Publish comment {}", commentId);
         return commentService.publishCommentAdmin(commentId);
     }
 
-    @PatchMapping("/{commentId}/reject")
+    @PatchMapping(ApiPath.COM_ID + ApiPath.REJECT)
     public CommentResponseDto rejectComment(
             @PathVariable Long commentId) {
         log.info("Reject comment {}", commentId);
         return commentService.rejectCommentAdmin(commentId);
     }
 
-    @DeleteMapping("/{commentId}")
+    @DeleteMapping(ApiPath.COMMENTS)
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteCommentByAdmin(
             @PathVariable Long commentId) {

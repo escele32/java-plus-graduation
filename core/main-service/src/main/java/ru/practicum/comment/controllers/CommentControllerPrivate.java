@@ -12,9 +12,10 @@ import ru.practicum.comment.dto.CommentResponseDto;
 import ru.practicum.comment.dto.NewCommentDto;
 import ru.practicum.comment.dto.UpdateCommentDto;
 import ru.practicum.comment.services.CommentService;
+import ru.practicum.util.ApiPath;
 
 @RestController
-@RequestMapping("/users/{userId}/comments")
+@RequestMapping(ApiPath.USERS + ApiPath.US_ID + ApiPath.COMMENTS)
 @RequiredArgsConstructor
 @Slf4j
 @Validated
@@ -32,7 +33,7 @@ public class CommentControllerPrivate {
         return commentService.createCommentPrivate(userId, eventId, commentDto);
     }
 
-    @PatchMapping("/{commentId}")
+    @PatchMapping(ApiPath.COM_ID)
     public CommentResponseDto updateComment(
             @PathVariable Long userId,
             @PathVariable Long commentId,
@@ -41,7 +42,7 @@ public class CommentControllerPrivate {
         return commentService.updateCommentPrivate(userId, commentId, commentDto);
     }
 
-    @DeleteMapping("/{commentId}")
+    @DeleteMapping(ApiPath.COM_ID)
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteComment(
             @PathVariable Long userId,

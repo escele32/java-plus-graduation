@@ -26,6 +26,8 @@ import ru.practicum.user.UserRepository;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static java.lang.String.format;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -156,28 +158,28 @@ public class CommentServiceImpl implements CommentService {
 
     private User getUserIfExists(Long userId) {
         return userRepository.findById(userId)
-                .orElseThrow(() -> new NotFoundException("User not found: " + userId));
+                .orElseThrow(() -> new NotFoundException(format("User not found: %d", userId)));
     }
 
     private Event getEventIfExists(Long eventId) {
         return eventRepository.findById(eventId)
-                .orElseThrow(() -> new NotFoundException("Event not found: " + eventId));
+                .orElseThrow(() -> new NotFoundException(format("Event not found: %d", eventId)));
     }
 
     private Comment getCommentIfExists(Long commentId) {
         return commentRepository.findById(commentId)
-                .orElseThrow(() -> new NotFoundException("Comment not found: " + commentId));
+                .orElseThrow(() -> new NotFoundException(format("Comment not found: %d", commentId)));
     }
 
     private void validateEventExists(Long eventId) {
         if (!eventRepository.existsById(eventId)) {
-            throw new NotFoundException("Event not found: " + eventId);
+            throw new NotFoundException(format("Event not found: %d", eventId));
         }
     }
 
     private void validateUserIsAuthor(Long userId, Comment comment) {
         if (!comment.getAuthor().getId().equals(userId)) {
-            throw new ConflictException("User " + userId + " is not the author of comment " + comment.getId());
+            throw new ConflictException(format("User %d is not the author of comment %d", userId, comment.getId()));
         }
     }
 

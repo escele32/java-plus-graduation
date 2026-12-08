@@ -10,11 +10,12 @@ import org.springframework.web.bind.annotation.*;
 import ru.practicum.category.dto.CategoryResponseDto;
 import ru.practicum.category.dto.NewCategoryDto;
 import ru.practicum.category.dto.UpdateCategoryDto;
+import ru.practicum.util.ApiPath;
 
 @RestController
 @Slf4j
 @RequiredArgsConstructor
-@RequestMapping("/admin/categories")
+@RequestMapping(ApiPath.ADMIN + ApiPath.CATEGORIES)
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class CategoryControllerAdmin {
     CategoryService categoryService;
@@ -26,7 +27,7 @@ public class CategoryControllerAdmin {
         return categoryService.addCategoryAdmin(newCategoryDto);
     }
 
-    @PatchMapping("/{catId}")
+    @PatchMapping(ApiPath.CAT_ID)
     public CategoryResponseDto updateCategory(
             @PathVariable Long catId,
             @Valid @RequestBody UpdateCategoryDto updateCategoryDto) {
@@ -34,7 +35,7 @@ public class CategoryControllerAdmin {
         return categoryService.updateCategoryAdmin(catId, updateCategoryDto);
     }
 
-    @DeleteMapping("/{catId}")
+    @DeleteMapping(ApiPath.CAT_ID)
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteCategory(@PathVariable Long catId) {
         log.info("Deleting category with id: {}", catId);

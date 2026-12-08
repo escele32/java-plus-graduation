@@ -14,6 +14,8 @@ import ru.practicum.user.dto.UserResponseDto;
 
 import java.util.List;
 
+import static java.lang.String.format;
+
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -24,7 +26,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public UserResponseDto addUserAdmin(NewUserDto userDto) {
         if (userRepository.existsByEmail(userDto.getEmail())) {
-            throw new ConflictException("User with email " + userDto.getEmail() + " already exists");
+            throw new ConflictException(format("User with email %s already exists", userDto.getEmail()));
         }
 
         User user = UserMapper.toUser(userDto);
@@ -51,7 +53,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void deleteUserAdmin(Long userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new NotFoundException("User with was not found " + userId));
+                .orElseThrow(() -> new NotFoundException(format("User with was not found %d", userId)));
         userRepository.delete(user);
     }
 }

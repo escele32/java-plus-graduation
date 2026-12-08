@@ -9,6 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import ru.practicum.category.dto.CategoryResponseDto;
+import ru.practicum.util.ApiPath;
 
 import java.util.List;
 
@@ -16,7 +17,7 @@ import java.util.List;
 @Slf4j
 @RequiredArgsConstructor
 @Validated
-@RequestMapping("/categories")
+@RequestMapping(ApiPath.CATEGORIES)
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class CategoryControllerPublic {
     CategoryService categoryService;
@@ -35,7 +36,7 @@ public class CategoryControllerPublic {
         return categoryService.getCategoriesPublic(from, size);
     }
 
-    @GetMapping("/{catId}")
+    @GetMapping(ApiPath.CAT_ID)
     public CategoryResponseDto getCategoryById(@PathVariable Long catId) {
         log.info("Getting category by id: {}", catId);
         return categoryService.getCategoryByIdPublic(catId);

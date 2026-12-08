@@ -8,12 +8,13 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import ru.practicum.compilations.dto.CompilationDto;
 import ru.practicum.compilations.service.PublicCompilationService;
+import ru.practicum.util.ApiPath;
 
 import java.util.List;
 
 
 @RestController
-@RequestMapping("/compilations")
+@RequestMapping(ApiPath.COMPILATIONS)
 @Slf4j
 @Validated
 @RequiredArgsConstructor
@@ -29,7 +30,7 @@ public class PublicCompilationController {
         return publicCompilationService.getCompilations(pinned, from, size);
     }
 
-    @GetMapping("/{compId}")
+    @GetMapping(ApiPath.COMP_ID)
     public CompilationDto getCompilationById(@PathVariable Long compId) {
         log.info("Запрос на получение подбороки событий по id {}", compId);
         return publicCompilationService.getCompilationById(compId);

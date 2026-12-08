@@ -16,11 +16,12 @@ import ru.practicum.event.model.EventRequestStatusUpdateRequest;
 import ru.practicum.event.model.EventRequestStatusUpdateResult;
 import ru.practicum.event.services.EventService;
 import ru.practicum.request.dto.RequestResponseDto;
+import ru.practicum.util.ApiPath;
 
 import java.util.List;
 
 @RestController
-@RequestMapping(path = "/users/{userId}/events")
+@RequestMapping(ApiPath.USERS + ApiPath.US_ID + ApiPath.EVENTS)
 @Validated
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -46,7 +47,7 @@ public class EventUserController {
         return ResponseEntity.ok(events);
     }
 
-    @GetMapping("/{eventId}")
+    @GetMapping(ApiPath.EV_ID)
     public ResponseEntity<EventFullDto> getEventByUser(
             @PathVariable Long userId,
             @PathVariable Long eventId) {
@@ -55,7 +56,7 @@ public class EventUserController {
         return ResponseEntity.ok(event);
     }
 
-    @PatchMapping("/{eventId}")
+    @PatchMapping(ApiPath.EV_ID)
     public ResponseEntity<EventFullDto> updateEventByUser(
             @PathVariable Long userId,
             @PathVariable Long eventId,
@@ -65,14 +66,14 @@ public class EventUserController {
         return ResponseEntity.ok(event);
     }
 
-    @GetMapping("/{eventId}/requests")
+    @GetMapping(ApiPath.EV_ID + ApiPath.REQUESTS)
     public List<RequestResponseDto> getRequestsByEvent(
             @PathVariable Long userId,
             @PathVariable Long eventId) {
         return eventService.getRequestsByEventPrivate(userId, eventId);
     }
 
-    @PatchMapping("/{eventId}/requests")
+    @PatchMapping(ApiPath.EV_ID + ApiPath.REQUESTS)
     public EventRequestStatusUpdateResult updateRequestStatuses(
             @PathVariable Long userId,
             @PathVariable Long eventId,

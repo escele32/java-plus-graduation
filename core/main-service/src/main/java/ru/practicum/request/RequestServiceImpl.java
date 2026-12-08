@@ -17,6 +17,8 @@ import ru.practicum.user.UserRepository;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static java.lang.String.format;
+
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 @Service
@@ -30,10 +32,10 @@ public class RequestServiceImpl implements RequestService {
     @Transactional
     public RequestResponseDto addRequestPrivate(Long userId, Long eventId) {
         User requester = userRepository.findById(userId)
-                .orElseThrow(() -> new NotFoundException("User was not found: " + userId));
+                .orElseThrow(() -> new NotFoundException(format("User was not found: %d", userId)));
 
         Event event = eventRepository.findById(eventId)
-                .orElseThrow(() -> new NotFoundException("Event was not found: " + eventId));
+                .orElseThrow(() -> new NotFoundException(format("Event was not found: %d", eventId)));
 
         validateRequestCreation(requester, event);
 
@@ -46,7 +48,7 @@ public class RequestServiceImpl implements RequestService {
     @Override
     public List<RequestResponseDto> getUserRequestsPrivate(Long userId) {
         if (!userRepository.existsById(userId)) {
-            throw new NotFoundException("User was not found: " + userId);
+            throw new NotFoundException(format("User was not found: %d", userId));
         }
 
         List<Request> requests = requestRepository.findAllByRequesterId(userId);
@@ -60,7 +62,7 @@ public class RequestServiceImpl implements RequestService {
     @Transactional
     public RequestResponseDto cancelRequestPrivate(Long userId, Long requestId) {
         Request request = requestRepository.findByIdAndRequesterId(requestId, userId)
-                .orElseThrow(() -> new NotFoundException("Request with id " + requestId + " for user " + userId + " was not found"));
+                .orElseThrow(() -> new NotFoundException(format("Request with id %d for user %d was not found", requestId, userId)));
 
         if (request.getStatus() == RequestStatus.CANCELED) {
             throw new ConflictException("Request already canceled");

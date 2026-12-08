@@ -14,12 +14,13 @@ import ru.practicum.event.dto.EventFullDto;
 import ru.practicum.event.dto.EventShortDto;
 import ru.practicum.event.enums.EventSort;
 import ru.practicum.event.services.EventService;
+import ru.practicum.util.ApiPath;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
-@RequestMapping(path = "/events")
+@RequestMapping(ApiPath.EVENTS)
 @Validated
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -47,7 +48,7 @@ public class EventPublicController {
         return ResponseEntity.ok(events);
     }
 
-    @GetMapping("/{id}")
+    @GetMapping(ApiPath.ID)
     public ResponseEntity<EventFullDto> getEventById(
             @PathVariable Long id,
             HttpServletRequest request) {

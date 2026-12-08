@@ -13,9 +13,10 @@ import ru.practicum.compilations.dto.CompilationDto;
 import ru.practicum.compilations.dto.NewCompilationDto;
 import ru.practicum.compilations.dto.UpdateCompilationDto;
 import ru.practicum.compilations.service.AdminCompilationService;
+import ru.practicum.util.ApiPath;
 
 @RestController
-@RequestMapping("/admin/compilations")
+@RequestMapping(ApiPath.ADMIN + ApiPath.COMPILATIONS)
 @Slf4j
 @Validated
 @RequiredArgsConstructor
@@ -30,14 +31,14 @@ public class AdminCompilationController {
         return adminCompilationService.createCompilation(newCompilationDto);
     }
 
-    @PatchMapping("/{compId}")
+    @PatchMapping(ApiPath.COMP_ID)
     public CompilationDto updateCompilation(@PathVariable Long compId,
                                             @RequestBody @Valid UpdateCompilationDto updateCompilationDto) {
         log.info("Запрос на обновление подборки событий {} по id {}", updateCompilationDto, compId);
         return adminCompilationService.updateCompilation(compId, updateCompilationDto);
     }
 
-    @DeleteMapping("/{compId}")
+    @DeleteMapping(ApiPath.COMP_ID)
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteCompilation(@PathVariable Long compId) {
         log.info("Запрос на удаление подборки событий по id {}", compId);

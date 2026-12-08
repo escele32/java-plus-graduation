@@ -11,13 +11,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import ru.practicum.user.dto.NewUserDto;
 import ru.practicum.user.dto.UserResponseDto;
+import ru.practicum.util.ApiPath;
 
 import java.util.List;
 
 @Slf4j
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/admin/users")
+@RequestMapping(ApiPath.ADMIN + ApiPath.USERS)
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class UserControllerAdmin {
     UserService userService;
@@ -47,7 +48,7 @@ public class UserControllerAdmin {
         return userService.getUsersAdmin(ids, from, size);
     }
 
-    @DeleteMapping("/{userId}")
+    @DeleteMapping(ApiPath.US_ID)
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteUser(@PathVariable Long userId) {
         log.info("Delete user with id {}", userId);

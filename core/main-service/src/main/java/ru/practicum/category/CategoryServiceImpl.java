@@ -17,6 +17,8 @@ import ru.practicum.exception.NotFoundException;
 
 import java.util.List;
 
+import static java.lang.String.format;
+
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -29,7 +31,7 @@ public class CategoryServiceImpl implements CategoryService {
     @Transactional
     public CategoryResponseDto addCategoryAdmin(NewCategoryDto newCategoryDto) {
         if (categoryRepository.existsByName(newCategoryDto.getName())) {
-            throw new ConflictException("Category with name '" + newCategoryDto.getName() + "' already exists");
+            throw new ConflictException(format("Category with name ' %s ' already exists", newCategoryDto.getName()));
         }
 
         Category category = CategoryMapper.toCategory(newCategoryDto);
@@ -42,12 +44,12 @@ public class CategoryServiceImpl implements CategoryService {
     @Transactional
     public CategoryResponseDto updateCategoryAdmin(Long catId, UpdateCategoryDto updateCategoryDto) {
         Category category = categoryRepository.findById(catId)
-                .orElseThrow(() -> new NotFoundException("Category " + catId + " was not found"));
+                .orElseThrow(() -> new NotFoundException(format("Category %d was not found", catId)));
 
         if (updateCategoryDto.getName() != null &&
                 !updateCategoryDto.getName().equals(category.getName()) &&
                 categoryRepository.existsByName(updateCategoryDto.getName())) {
-            throw new ConflictException("Category with name '" + updateCategoryDto.getName() + "' already exists");
+            throw new ConflictException(format("Category with name '%s' already exists", updateCategoryDto.getName()));
         }
 
         if (updateCategoryDto.getName() != null) {
@@ -62,7 +64,7 @@ public class CategoryServiceImpl implements CategoryService {
     @Transactional
     public void deleteCategoryAdmin(Long catId) {
         Category category = categoryRepository.findById(catId)
-                .orElseThrow(() -> new NotFoundException("Category with id=" + catId + " was not found"));
+                .orElseThrow(() -> new NotFoundException(format("Category with id= %d  was not found", catId)));
 
         if (eventRepository.existsByCategoryId(catId)) {
             throw new ConflictException("The category is not empty");
@@ -84,7 +86,7 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     public CategoryResponseDto getCategoryByIdPublic(Long catId) {
         Category category = categoryRepository.findById(catId)
-                .orElseThrow(() -> new NotFoundException("Category with id " + catId + " was not found"));
+                .orElseThrow(() -> new NotFoundException(format("Category with id %d was not found", catId)));
 
         return CategoryMapper.toCategoryDto(category);
     }

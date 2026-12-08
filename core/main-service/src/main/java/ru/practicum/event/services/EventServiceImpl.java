@@ -42,6 +42,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static java.lang.String.format;
 import static java.util.stream.Collectors.toList;
 
 @Service
@@ -69,21 +70,16 @@ public class EventServiceImpl implements EventService {
     public EventFullDto createEvent(Long userId, NewEventDto dto) {
 
         User initiator = userRepository.findById(userId)
-                .orElseThrow(() -> new NotFoundException("Пользователь с id " + userId + " не найден"));
+                .orElseThrow(() -> new NotFoundException(format("Пользователь с id %d не найден", userId)));
 
         Category category = categoryRepository.findById(dto.getCategory())
-                .orElseThrow(() -> new NotFoundException("Категория с id " + dto.getCategory() + " не найдена"));
+                .orElseThrow(() -> new NotFoundException(format("Категория с id %d не найдена", dto.getCategory())));
 
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime minEventDate = now.plusHours(MIN_HOURS_BEFORE_EVENT);
 
         if (dto.getEventDate().isBefore(minEventDate)) {
-            throw new ConflictException(
-                    "Дата события должна быть не раньше, чем через " + MIN_HOURS_BEFORE_EVENT +
-                            " часа от текущего момента. Текущее время: " + now +
-                            ", минимальная дата: " + minEventDate +
-                            ", переданная дата: " + dto.getEventDate()
-            );
+            throw new ConflictException(format("Дата события должна быть не раньше, чем через %s часа от текущего момента. Текущее время: %s, минимальная дата: %s, переданная дата: %s", MIN_HOURS_BEFORE_EVENT, now, minEventDate, dto.getEventDate()));
         }
 
         Event event = eventMapper.toEntity(dto, category, initiator);
@@ -98,7 +94,7 @@ public class EventServiceImpl implements EventService {
     public List<EventShortDto> getEventsByUser(Long userId, Integer from, Integer size) {
 
         if (!userRepository.existsById(userId)) {
-                throw new NotFoundException("Пользователь с id " + userId + " не найден");
+                throw new NotFoundException(format("Пользователь с id %d не найден", userId));
         }
 
         Pageable pageable = PageRequest.of(from / size, size, Sort.by(Sort.Direction.DESC, "created"));
@@ -119,14 +115,14 @@ public class EventServiceImpl implements EventService {
     public EventFullDto getEventByUser(Long userId, Long eventId) {
 
         if (!userRepository.existsById(userId)) {
-            throw new NotFoundException("Пользователь с id " + userId + " не найден");
+            throw new NotFoundException(format("Пользователь с id %d не найден", userId));
         }
 
         Event event = eventRepository.findById(eventId)
-                .orElseThrow(() -> new NotFoundException("Событие с id " + eventId + " не найдено"));
+                .orElseThrow(() -> new NotFoundException(format("Событие с id %d не найдено", eventId)));
 
         if (!event.getInitiator().getId().equals(userId)) {
-            throw new NotFoundException("Событие с id " + eventId + " не принадлежит пользователю " + userId);
+            throw new NotFoundException(format("Событие с id %d не принадлежит пользователю %d", eventId, userId));
         }
 
         Long views = getViews("/events/" + eventId);
@@ -141,18 +137,18 @@ public class EventServiceImpl implements EventService {
     public EventFullDto updateEventByUser(Long userId, Long eventId, UpdateEventDto dto) {
 
         if (!userRepository.existsById(userId)) {
-                throw new NotFoundException("Пользователь с id " + userId + " не найден");
+                throw new NotFoundException(format("Пользователь с id %d не найден", userId));
         }
 
         Event event = eventRepository.findById(eventId)
-                .orElseThrow(() -> new NotFoundException("Событие с id " + eventId + " не найдено"));
+                .orElseThrow(() -> new NotFoundException(format("Событие с id %d не найдено", eventId)));
 
         if (!event.getInitiator().getId().equals(userId)) {
-            throw new NotFoundException("Событие с id " + eventId + " не принадлежит пользователю " + userId);
+            throw new NotFoundException(format("Событие с id %d не принадлежит пользователю %d", eventId, userId));
         }
 
         if (event.getState() != EventState.PENDING && event.getState() != EventState.CANCELED) {
-            throw new ConflictException("Только события в статусе PENDING или CANCELED можно редактировать. Текущий статус: " + event.getState());
+            throw new ConflictException(format("Только события в статусе PENDING или CANCELED можно редактировать. Текущий статус: %s", event.getState()));
         }
 
         LocalDateTime now = LocalDateTime.now();
@@ -178,18 +174,17 @@ public class EventServiceImpl implements EventService {
     public EventFullDto updateEventByAdmin(Long eventId, UpdateEventAdminDto dto) {
 
         Event event = eventRepository.findById(eventId)
-                .orElseThrow(() -> new NotFoundException("Событие с id " + eventId + " не найдено"));
+                .orElseThrow(() -> new NotFoundException(format("Событие с id %d не найдено", eventId)));
 
         if (dto.getStateAction() == AdminStateAction.PUBLISH_EVENT) {
             if (event.getState() != EventState.PENDING) {
-                throw new ConflictException("Событие можно опубликовать только в статусе PENDING. Текущий статус: " + event.getState());
+                throw new ConflictException(format("Событие можно опубликовать только в статусе PENDING. Текущий статус: %s", event.getState()));
             }
 
             LocalDateTime now = LocalDateTime.now();
             LocalDateTime minEventDate = now.plusHours(1);
             if (event.getEventDate().isBefore(minEventDate)) {
-                throw new ConflictException("Дата события должна быть не раньше, чем через час от текущего момента. " +
-                        "Текущее время: " + now + ", дата события: " + event.getEventDate());
+                throw new ConflictException(format("Дата события должна быть не раньше, чем через час от текущего момента. Текущее время: %s, дата события: %s", now, event.getEventDate()));
             }
 
             event.setState(EventState.PUBLISHED);
@@ -198,7 +193,7 @@ public class EventServiceImpl implements EventService {
 
         if (dto.getStateAction() == AdminStateAction.REJECT_EVENT) {
             if (event.getState() == EventState.PUBLISHED) {
-                throw new ConflictException("Нельзя отклонить уже опубликованное событие. Текущий статус: " + event.getState());
+                throw new ConflictException(format("Нельзя отклонить уже опубликованное событие. Текущий статус: %s", event.getState()));
             }
 
             event.setState(EventState.CANCELED);
@@ -318,10 +313,10 @@ public class EventServiceImpl implements EventService {
         saveHit(request);
 
         Event event = eventRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Событие с id " + id + " не найдено"));
+                .orElseThrow(() -> new NotFoundException(format("Событие с id %d не найдено", id)));
 
         if (event.getState() != EventState.PUBLISHED) {
-            throw new NotFoundException("Событие с id " + id + " не опубликовано");
+            throw new NotFoundException(format("Событие с id %d не опубликовано", id));
         }
 
         Long confirmedRequests = requestRepository.countByEventIdAndStatus(id, RequestStatus.CONFIRMED);
@@ -416,7 +411,7 @@ public class EventServiceImpl implements EventService {
         }
         if (dto.getCategory() != null) {
             Category category = categoryRepository.findById(dto.getCategory())
-                    .orElseThrow(() -> new NotFoundException("Категория с id " + dto.getCategory() + " не найдена"));
+                    .orElseThrow(() -> new NotFoundException(format("Категория с id %d не найдена", dto.getCategory())));
             event.setCategory(category);
         }
         if (dto.getLocation() != null) {
@@ -459,7 +454,7 @@ public class EventServiceImpl implements EventService {
         }
         if (dto.getCategory() != null) {
             Category category = categoryRepository.findById(dto.getCategory())
-                    .orElseThrow(() -> new NotFoundException("Категория с id " + dto.getCategory() + " не найдена"));
+                    .orElseThrow(() -> new NotFoundException(format("Категория с id %d не найдена", dto.getCategory())));
             event.setCategory(category);
         }
         if (dto.getLocation() != null) {
@@ -535,14 +530,14 @@ public class EventServiceImpl implements EventService {
     @Override
     public List<RequestResponseDto> getRequestsByEventPrivate(Long userId, Long eventId) {
         if (!userRepository.existsById(userId)) {
-            throw new NotFoundException("User was not found " + userId);
+            throw new NotFoundException(format("User was not found %d", userId));
         }
 
         Event event = eventRepository.findById(eventId)
-                .orElseThrow(() -> new NotFoundException("Event was not found: " + eventId));
+                .orElseThrow(() -> new NotFoundException(format("Event was not found: %d", eventId)));
 
         if (!event.getInitiator().getId().equals(userId)) {
-            throw new NotFoundException("User " + userId + " does not match the initiator " + event.getInitiator().getId());
+            throw new NotFoundException(format("User %d does not match the initiator %d",  userId, event.getInitiator().getId()));
         }
 
         List<Request> requests = requestRepository.findAllByEventId(eventId);
@@ -559,14 +554,14 @@ public class EventServiceImpl implements EventService {
             EventRequestStatusUpdateRequest updateRequest) {
 
         if (!userRepository.existsById(userId)) {
-            throw new NotFoundException("User was not found " + userId);
+            throw new NotFoundException(format("User was not found %d", userId));
         }
 
         Event event = eventRepository.findById(eventId)
-                .orElseThrow(() -> new NotFoundException("Event was not found: " + eventId));
+                .orElseThrow(() -> new NotFoundException(format("Event was not found: %d", eventId)));
 
         if (!event.getInitiator().getId().equals(userId)) {
-            throw new NotFoundException("User " + userId + " does not match the initiator " + event.getInitiator().getId());
+            throw new NotFoundException(format("User %d does not match the initiator %d",  userId, event.getInitiator().getId()));
         }
 
         if (!event.getRequestModeration() || event.getParticipantLimit() == 0) {

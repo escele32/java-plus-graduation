@@ -10,6 +10,7 @@ import ru.practicum.EndpointHitDto;
 import ru.practicum.ViewStatsDto;
 import ru.practicum.exception.ValidationException;
 import ru.practicum.service.HitService;
+import ru.practicum.util.ApiPath;
 
 import java.util.List;
 
@@ -20,14 +21,14 @@ import java.util.List;
 public class HitController {
     HitService hitService;
 
-    @PostMapping("/hit")
+    @PostMapping(ApiPath.HIT)
     @ResponseStatus(HttpStatus.CREATED)
     public void saveHit(@RequestBody EndpointHitDto hitDto) {
         log.info("Запрос на сохранение информации о том, что к эндпоинту был запрос");
         hitService.saveHit(hitDto);
     }
 
-    @GetMapping("/stats")
+    @GetMapping(ApiPath.STATS)
     public List<ViewStatsDto> getStats(@RequestParam(required = false) String start,
                                        @RequestParam(required = false) String end,
                                        @RequestParam(required = false) List<String> uris,

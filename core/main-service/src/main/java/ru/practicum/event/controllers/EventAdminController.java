@@ -14,12 +14,13 @@ import ru.practicum.event.dto.EventFullDto;
 import ru.practicum.event.dto.UpdateEventAdminDto;
 import ru.practicum.event.enums.EventState;
 import ru.practicum.event.services.EventService;
+import ru.practicum.util.ApiPath;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
-@RequestMapping(path = "/admin/events")
+@RequestMapping(ApiPath.ADMIN + ApiPath.EVENTS)
 @Validated
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -41,7 +42,7 @@ public class EventAdminController {
         return ResponseEntity.ok(events);
     }
 
-    @PatchMapping("/{eventId}")
+    @PatchMapping(ApiPath.EV_ID)
     public ResponseEntity<EventFullDto> updateEventByAdmin(
             @PathVariable Long eventId,
             @Valid @RequestBody UpdateEventAdminDto dto) {

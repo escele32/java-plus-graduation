@@ -10,11 +10,12 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import ru.practicum.comment.dto.CommentResponseDto;
 import ru.practicum.comment.services.CommentService;
+import ru.practicum.util.ApiPath;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/events/{eventId}/comments")
+@RequestMapping(ApiPath.EVENTS + ApiPath.EV_ID + ApiPath.COMMENTS)
 @RequiredArgsConstructor
 @Slf4j
 @Validated
@@ -31,7 +32,7 @@ public class CommentControllerPublic {
         return commentService.getPublishedCommentsForEventPublic(eventId, from, size);
     }
 
-    @GetMapping("/{commentId}")
+    @GetMapping(ApiPath.COM_ID)
     public CommentResponseDto getComment(
             @PathVariable Long eventId,
             @PathVariable Long commentId) {
