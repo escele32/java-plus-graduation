@@ -1,0 +1,34 @@
+# Единая точка входа для внешних клиентов
+server:
+  port: 8080
+
+spring:
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: false
+      routes:
+        - id: main-service-admin-api
+          uri: lb://main-service
+          predicates:
+            - Path=/admin/**
+        - id: main-service-private-api
+          uri: lb://main-service
+          predicates:
+            - Path=/users/**
+        - id: main-service-public-api
+          uri: lb://main-service
+          predicates:
+            - Path=/events/**,/categories/**,/compilations/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # какие эндпоинты открыть
+        include: health, info, metrics, loggers
+  endpoint:
+    # показывать детали health-проверки
+    health:
+      show-details: always

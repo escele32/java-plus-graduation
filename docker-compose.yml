@@ -1,14 +1,115 @@
 services:
-  stats-server:
+  # Сервер конфигурации: случайный порт, адрес клиенты получают из Eureka
+  config-server:
+    build: infra/config-server
+    container_name: config-server
+    environment:
+      EUREKA_URI: http://discovery-server:8761/eureka/
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+
+  # Служба обнаружения: единственный сервис с заранее известным адресом
+  discovery-server:
+    build: infra/discovery-server
+    container_name: discovery-server
     ports:
-      - "9090:9090"
+      - "8761:8761"
+    environment:
+      EUREKA_HOSTNAME: discovery-server
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8761/actuator/health || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
 
-  stats-db:
-    image: postgres:16.1
-
-  ewm-service:
+  # API-шлюз: единая точка входа на порту 8080
+  gateway-server:
+    build: infra/gateway-server
+    container_name: gateway-server
     ports:
       - "8080:8080"
+    environment:
+      EUREKA_URI: http://discovery-server:8761/eureka/
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/actuator/health || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      config-server:
+        condition: service_started
+
+  # Основной сервис: случайный порт, наружу доступен только через gateway-server
+  main-service:
+    build: core/main-service
+    container_name: main-service
+    environment:
+      EUREKA_URI: http://discovery-server:8761/eureka/
+      SPRING_DATASOURCE_URL: jdbc:postgresql://ewm-db:5433/main_db
+      SPRING_DATASOURCE_USERNAME: dbuser
+      SPRING_DATASOURCE_PASSWORD: 12345
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      config-server:
+        condition: service_started
+      ewm-db:
+        condition: service_healthy
 
   ewm-db:
     image: postgres:16.1
+    container_name: ewm-db
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: dbuser
+      POSTGRES_PASSWORD: 12345
+      POSTGRES_DB: main_db
+    volumes:
+      - ewm-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dbuser -d main_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Сервис статистики: случайный порт, настройки из config-server
+  stats-server:
+    build: stats/stats-server
+    container_name: stats-server
+    environment:
+      EUREKA_URI: http://discovery-server:8761/eureka/
+      SPRING_DATASOURCE_URL: jdbc:postgresql://stats-db:5432/stats_db
+      SPRING_DATASOURCE_USERNAME: dbuser
+      SPRING_DATASOURCE_PASSWORD: 12345
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      config-server:
+        condition: service_started
+      stats-db:
+        condition: service_healthy
+
+  stats-db:
+    image: postgres:16.1
+    container_name: stats-db
+    ports:
+      - "5434:5432"
+    environment:
+      POSTGRES_USER: dbuser
+      POSTGRES_PASSWORD: 12345
+      POSTGRES_DB: stats_db
+    volumes:
+      - stats-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U dbuser -d stats_db" ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  stats-db-data:
+  ewm-db-data:
