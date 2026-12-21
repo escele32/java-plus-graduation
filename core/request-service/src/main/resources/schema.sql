@@ -4,6 +4,6 @@ CREATE TABLE IF NOT EXISTS requests (
     requester_id BIGINT NOT NULL,
     created TIMESTAMP WITHOUT TIME ZONE NOT NULL,
     status VARCHAR(20) NOT NULL,
-    CONSTRAINT pk_request PRIMARY KEY (id)
+    CONSTRAINT pk_request PRIMARY KEY (id),
     CONSTRAINT UQ_REQUEST_EVENT_REQUESTER UNIQUE (event_id, requester_id)
 );
