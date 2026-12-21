@@ -1,4 +1,5 @@
 # Единая точка входа для внешних клиентов
+# Маршруты проверяются сверху вниз: более специфичные пути идут раньше общих.
 server:
   port: 8080
 
@@ -9,16 +10,40 @@ spring:
         locator:
           enabled: false
       routes:
-        - id: main-service-admin-api
-          uri: lb://main-service
+        - id: admin-users
+          uri: lb://user-service
+          predicates:
+            - Path=/admin/users/**
+        - id: admin-comments
+          uri: lb://comment-service
+          predicates:
+            - Path=/admin/comments/**
+        - id: admin-api
+          uri: lb://event-service
           predicates:
             - Path=/admin/**
-        - id: main-service-private-api
-          uri: lb://main-service
+        - id: users-events
+          uri: lb://event-service
+          predicates:
+            - Path=/users/*/events/**
+        - id: users-comments
+          uri: lb://comment-service
+          predicates:
+            - Path=/users/*/comments/**
+        - id: users-requests
+          uri: lb://request-service
+          predicates:
+            - Path=/users/*/requests/**
+        - id: users
+          uri: lb://user-service
           predicates:
             - Path=/users/**
-        - id: main-service-public-api
-          uri: lb://main-service
+        - id: events-comments
+          uri: lb://comment-service
+          predicates:
+            - Path=/events/*/comments/**
+        - id: public-api
+          uri: lb://event-service
           predicates:
             - Path=/events/**,/categories/**,/compilations/**
 

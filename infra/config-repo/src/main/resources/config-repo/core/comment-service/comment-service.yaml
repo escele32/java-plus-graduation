@@ -1,0 +1,59 @@
+# Случайный порт: клиенты находят сервер конфигурации через Eureka
+server:
+  port: 0
+
+spring:
+  output:
+    an-si:
+      enabled: ALWAYS
+  sql:
+    init:
+      mode: always
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:5438/comment_db
+    username: dbuser
+    password: 12345
+    hi-kari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 3000
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  # Взаимодействие с другими сервисами через Feign и circuit breaker Resilience4j
+  cloud:
+    open-feign:
+      circuit-breaker:
+        enabled: true
+
+feign:
+  circuit-breaker:
+    enabled: true
+
+resilience4j:
+  circuit-breaker:
+    configs:
+      default:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # какие эндпоинты открыть
+        include: health, info, metrics, loggers
+  endpoint:
+    # показывать детали health-проверки
+    health:
+      show-details: always
