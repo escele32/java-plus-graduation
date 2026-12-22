@@ -2,6 +2,12 @@ spring:
   main:
     banner-mode: off
     log-startup-info: true
+  cloud:
+    open-feign:
+      circuit-breaker:
+        enabled: true
+      ok-http:
+        enabled: true
 
 eureka:
   client:
