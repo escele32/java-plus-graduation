@@ -24,6 +24,7 @@ public class ErrorHandler {
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     @ExceptionHandler(ServiceUnavailableException.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
     public ApiError handleServiceUnavailableException(ServiceUnavailableException e) {
         return buildApiError(
                 e.getMessage(),
