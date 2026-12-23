@@ -4,6 +4,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import ru.practicum.event.dto.EventInternalDto;
+import ru.practicum.util.ApiPath;
 
 /**
  * Внутреннее API сервиса событий для остальных сервисов.
@@ -11,6 +12,6 @@ import ru.practicum.event.dto.EventInternalDto;
  */
 public interface EventInternalApi {
 
-    @GetMapping("/internal/events/{eventId}")
+    @GetMapping(ApiPath.INTERNAL + ApiPath.EVENTS + ApiPath.EV_ID)
     ResponseEntity<EventInternalDto> getEvent(@PathVariable Long eventId);
 }

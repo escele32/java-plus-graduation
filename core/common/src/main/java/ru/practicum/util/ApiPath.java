@@ -18,4 +18,8 @@ public class ApiPath {
     public static final String REQ_ID = "/{requestId}";
     public static final String CANCEL = "/cancel";
     public static final String ID = "/{id}";
+    public static final String INTERNAL = "/internal";
+    public static final String COUNT_CONFIRMED = "/count-confirmed";
+    public static final String BY_IDS = "/by-ids";
+    public static final String STATUS = "/status";
 }

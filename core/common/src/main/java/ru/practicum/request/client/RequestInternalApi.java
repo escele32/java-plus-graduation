@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import ru.practicum.request.dto.RequestResponseDto;
 import ru.practicum.request.dto.RequestStatusUpdateDto;
+import ru.practicum.util.ApiPath;
 
 import java.util.List;
 import java.util.Map;
@@ -19,21 +20,21 @@ import java.util.Map;
  */
 public interface RequestInternalApi {
 
-    @GetMapping("/internal/requests/count-confirmed")
+    @GetMapping(ApiPath.INTERNAL + ApiPath.REQUESTS + ApiPath.COUNT_CONFIRMED)
     ResponseEntity<Map<Long, Long>> countConfirmedByEventIds(
             @RequestParam(value = "ids", required = false) List<Long> eventIds);
 
-    @GetMapping("/internal/events/{eventId}/requests/count-confirmed")
+    @GetMapping(ApiPath.INTERNAL + ApiPath.EVENTS + ApiPath.EV_ID + ApiPath.REQUESTS + ApiPath.COUNT_CONFIRMED)
     ResponseEntity<Long> countConfirmedRequests(@PathVariable Long eventId);
 
-    @GetMapping("/internal/events/{eventId}/requests")
+    @GetMapping(ApiPath.INTERNAL + ApiPath.EVENTS + ApiPath.EV_ID + ApiPath.REQUESTS)
     ResponseEntity<List<RequestResponseDto>> getEventRequests(@PathVariable Long eventId);
 
-    @GetMapping("/internal/events/{eventId}/requests/by-ids")
+    @GetMapping(ApiPath.INTERNAL + ApiPath.EVENTS + ApiPath.EV_ID + ApiPath.REQUESTS + ApiPath.BY_IDS)
     ResponseEntity<List<RequestResponseDto>> getRequestsByIds(@PathVariable Long eventId,
                                                               @RequestParam(value = "ids", required = false) List<Long> requestIds);
 
-    @PatchMapping("/internal/events/{eventId}/requests/status")
+    @PatchMapping(ApiPath.INTERNAL + ApiPath.EVENTS + ApiPath.EV_ID + ApiPath.REQUESTS + ApiPath.STATUS)
     ResponseEntity<List<RequestResponseDto>> updateStatuses(@PathVariable Long eventId,
                                                             @RequestBody RequestStatusUpdateDto update);
 }
