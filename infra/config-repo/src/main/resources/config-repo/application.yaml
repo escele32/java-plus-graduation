@@ -2,6 +2,12 @@ spring:
   main:
     banner-mode: off
     log-startup-info: true
+  cloud:
+    open-feign:
+      circuit-breaker:
+        enabled: true
+      ok-http:
+        enabled: true
 
 eureka:
   client:
@@ -12,4 +18,3 @@ eureka:
     hostname: localhost
     instance-id: ${spring.application.name}:${random.value}
     lease-renewal-interval-in-seconds: 10
-

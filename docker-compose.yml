@@ -42,13 +42,13 @@ services:
       config-server:
         condition: service_started
 
-  # Основной сервис: случайный порт, наружу доступен только через gateway-server
-  main-service:
-    build: core/main-service
-    container_name: main-service
+    # Сервис пользователей: своя база данных, наружу доступен только через gateway-server
+  user-service:
+    build: core/user-service
+    container_name: user-service
     environment:
       EUREKA_URI: http://discovery-server:8761/eureka/
-      SPRING_DATASOURCE_URL: jdbc:postgresql://ewm-db:5433/main_db
+      SPRING_DATASOURCE_URL: jdbc:postgresql://user-db:5432/user_db
       SPRING_DATASOURCE_USERNAME: dbuser
       SPRING_DATASOURCE_PASSWORD: 12345
     depends_on:
@@ -56,22 +56,124 @@ services:
         condition: service_healthy
       config-server:
         condition: service_started
-      ewm-db:
+      user-db:
         condition: service_healthy
 
-  ewm-db:
+  user-db:
     image: postgres:16.1
-    container_name: ewm-db
+    container_name: user-db
     ports:
-      - "5433:5432"
+      - "5435:5432"
     environment:
       POSTGRES_USER: dbuser
       POSTGRES_PASSWORD: 12345
-      POSTGRES_DB: main_db
+      POSTGRES_DB: user_db
     volumes:
-      - ewm-db-data:/var/lib/postgresql/data
+      - user-db-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U dbuser -d main_db"]
+      test: ["CMD-SHELL", "pg_isready -U dbuser -d user_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Сервис событий (события, категории, подборки)
+  event-service:
+    build: core/event-service
+    container_name: event-service
+    environment:
+      EUREKA_URI: http://discovery-server:8761/eureka/
+      SPRING_DATASOURCE_URL: jdbc:postgresql://event-db:5432/event_db
+      SPRING_DATASOURCE_USERNAME: dbuser
+      SPRING_DATASOURCE_PASSWORD: 12345
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      config-server:
+        condition: service_started
+      event-db:
+        condition: service_healthy
+
+  event-db:
+    image: postgres:16.1
+    container_name: event-db
+    ports:
+      - "5436:5432"
+    environment:
+      POSTGRES_USER: dbuser
+      POSTGRES_PASSWORD: 12345
+      POSTGRES_DB: event_db
+    volumes:
+      - event-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dbuser -d event_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Сервис заявок на участие
+  request-service:
+    build: core/request-service
+    container_name: request-service
+    environment:
+      EUREKA_URI: http://discovery-server:8761/eureka/
+      SPRING_DATASOURCE_URL: jdbc:postgresql://request-db:5432/request_db
+      SPRING_DATASOURCE_USERNAME: dbuser
+      SPRING_DATASOURCE_PASSWORD: 12345
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      config-server:
+        condition: service_started
+      request-db:
+        condition: service_healthy
+
+  request-db:
+    image: postgres:16.1
+    container_name: request-db
+    ports:
+      - "5437:5432"
+    environment:
+      POSTGRES_USER: dbuser
+      POSTGRES_PASSWORD: 12345
+      POSTGRES_DB: request_db
+    volumes:
+      - request-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dbuser -d request_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Сервис комментариев
+  comment-service:
+    build: core/comment-service
+    container_name: comment-service
+    environment:
+      EUREKA_URI: http://discovery-server:8761/eureka/
+      SPRING_DATASOURCE_URL: jdbc:postgresql://comment-db:5432/comment_db
+      SPRING_DATASOURCE_USERNAME: dbuser
+      SPRING_DATASOURCE_PASSWORD: 12345
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      config-server:
+        condition: service_started
+      comment-db:
+        condition: service_healthy
+
+  comment-db:
+    image: postgres:16.1
+    container_name: comment-db
+    ports:
+      - "5438:5432"
+    environment:
+      POSTGRES_USER: dbuser
+      POSTGRES_PASSWORD: 12345
+      POSTGRES_DB: comment_db
+    volumes:
+      - comment-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dbuser -d comment_db"]
       interval: 5s
       timeout: 5s
       retries: 30
@@ -111,5 +213,8 @@ services:
       retries: 30
 
 volumes:
+  user-db-data:
+  event-db-data:
+  request-db-data:
+  comment-db-data:
   stats-db-data:
-  ewm-db-data:
